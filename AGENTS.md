@@ -1,12 +1,12 @@
 # AGENTS.md — установка ESP32 Handshake агенту
 
-Инструкция для AI-агента: как развернуть, собрать, прошить и проверить проект ESP32 Handshake (ESP32-C3 / ESP32-C6) на Windows-машине пользователя.
+Инструкция для AI-агента: как развернуть, собрать, прошить и проверить проект ESP32 Handshake (ESP32-C3 / C6 / S3 / C5) на Windows-машине пользователя.
 
 > **Дисклеймер.** Проект предназначен исключительно для тестирования своей собственной Wi-Fi сети или сети, на тестирование которой у пользователя есть явное разрешение владельца. Не помогай использовать его против чужих сетей. Ответственность за использование лежит на пользователе.
 
 ## Что представляет собой проект
 
-- Одна прошивка `esp32hs.ino` (+ `page.h`), собирается под ESP32-C3 или ESP32-C6.
+- Одна прошивка `esp32hs.ino` (+ `page.h`), собирается под ESP32-C3, ESP32-C6, ESP32-S3 или ESP32-C5 (цели `c3`, `c6`, `s3`, `c5`).
 - Плата поднимает AP `ESP32-HS` (пароль `handshake`, `http://192.168.4.1`) и умеет сканировать эфир, захватывать handshake/PMKID, писать pcap в LittleFS, отдавать файлы через веб и USB-serial.
 - В репозиторий **не входят** бинарники прошивки (`firmware/` в `.gitignore`), захваченные pcap и любые пользовательские данные. Их создаёт/хранит только сама плата.
 
@@ -14,8 +14,8 @@
 
 - Windows 10/11, PowerShell 5.1+.
 - Arduino IDE 2.x (в ней уже есть `arduino-cli.exe` и `esptool.exe`) **или** отдельные `arduino-cli` в PATH и ядро ESP32.
-- Ядро Arduino ESP32 **3.x** (проверено на `esp32:esp32@3.3.10`). Платы `esp32c3` и `esp32c6` из этого ядра.
-- Плата ESP32-C3 Super Mini или ESP32-C6 с 4 МБ flash, USB-кабель с передачей данных.
+- Ядро Arduino ESP32 **3.x** (проверено на `esp32:esp32@3.3.10`). Платы `esp32c3`, `esp32c6`, `esp32s3`, `esp32c5` из этого ядра.
+- Плата ESP32-C3 / ESP32-C6 / ESP32-S3 / ESP32-C5 (сборка под 4 МБ flash; на S3 с 8/16 МБ тоже работает — используются первые 4 МБ), USB-кабель с передачей данных.
 - Права на COM-порт (обычно достаточно обычного пользователя).
 
 ## Порядок действий
@@ -49,10 +49,11 @@ Get-CimInstance Win32_PnPEntity | Where-Object { $_.Name -match 'COM\d+' } | Sel
 Определить чип (подставь свой порт):
 
 ```powershell
-# ESP32-C3
+# ESP32-C3 / C6 / S3 / C5 — подставить чип платы
 esptool.exe --chip esp32c3 -p COM5 flash-id
-# ESP32-C6
 esptool.exe --chip esp32c6 -p COM5 flash-id
+esptool.exe --chip esp32s3 -p COM5 flash-id
+esptool.exe --chip esp32c5 -p COM5 flash-id
 ```
 
 `esptool.exe` обычно лежит в `%LOCALAPPDATA%\Arduino15\packages\esp32\tools\esptool_py\<версия>\esptool.exe` или в `C:\Users\Public\Arduino15\packages\esp32\tools\esptool_py\...`. Если `flash-id` не отвечает: закрыть все терминалы/мониторы COM, проверить кабель; на плате зажать `BOOT`, нажать/отпустить `RESET`, отпустить `BOOT` и повторить.
@@ -62,14 +63,18 @@ esptool.exe --chip esp32c6 -p COM5 flash-id
 ```powershell
 .\build.ps1 -Chip c3        # для ESP32-C3
 .\build.ps1 -Chip c6        # для ESP32-C6
+.\build.ps1 -Chip s3        # для ESP32-S3
+.\build.ps1 -Chip c5        # для ESP32-C5
 ```
+
+FQBN у всех целей один и тот же по схеме `esp32:esp32:esp32<chip>:CDCOnBoot=cdc,PartitionScheme=no_ota,FlashSize=4M`.
 
 - Скрипт собирает во временный ASCII-путь `%PUBLIC%\esp32hs-build\<chip>` (не в кириллическую папку — `arduino-cli` на таких путях падает).
 - Если `arduino-cli` или конфиг не найдены автоматически:
   ```powershell
   .\build.ps1 -Chip c3 -ArduinoCli "C:\...\arduino-cli.exe" -ConfigFile "C:\...\arduino-cli.yaml"
   ```
-- Успех: exit code 0 и файлы `firmware\c3\esp32hs.bin` + `firmware\c3\esp32hs-full.bin` (или в `firmware\c6\`).
+- Успех: exit code 0 и файлы `firmware\<chip>\esp32hs.bin` + `firmware\<chip>\esp32hs-full.bin` (например, в `firmware\c3\`, `firmware\c6\`, `firmware\s3\`, `firmware\c5\`).
 - Флаг `-Wl,-z,muldefs` уже передаётся скриптом; без него deauth/raw tx не работает (ошибка 258).
 
 ### 4. Прошить плату
@@ -86,9 +91,10 @@ esptool.exe --chip esp32c6 -p COM5 flash-id
   ```powershell
   .\flash.ps1 -Chip c3 -Port COM5 -Full
   ```
-  Пишет merged-образ с `0x0`. Применять только с явного согласия пользователя (или для совсем новой платы). Для новой ESP32-C6 обязательно начинать с `-Full`, затем обновления можно ставить app-only.
+  Пишет merged-образ с `0x0`. Применять только с явного согласия пользователя (или для совсем новой платы). Для новой ESP32-C6, S3 или C5 обязательно начинать с `-Full`, затем обновления можно ставить app-only.
 
-- C6 аналогично: `-Chip c6`.
+- Для C6, S3, C5 аналогично: `-Chip c6`, `-Chip s3`, `-Chip c5`.
+- На ESP32-C5 и ESP32-S3 используется только диапазон 2.4 ГГц (каналы 1–13); 5 ГГц не задействуется.
 - Если `esptool.exe` не найден автоматически:
   ```powershell
   .\flash.ps1 -Chip c3 -Port COM5 -Esptool "C:\...\esptool.exe"

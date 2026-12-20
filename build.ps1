@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-  [ValidateSet('c3', 'c6')][string]$Chip = 'c3',
+  [ValidateSet('c3', 'c6', 's3', 'c5')][string]$Chip = 'c3',
   [string]$ArduinoCli = '',
   [string]$ConfigFile = '',
   [string]$BuildPath = ''
@@ -39,11 +39,7 @@ if (-not $ConfigFile) {
   }
 }
 
-if ($Chip -eq 'c3') {
-  $fqbn = 'esp32:esp32:esp32c3:CDCOnBoot=cdc,PartitionScheme=no_ota,FlashSize=4M'
-} else {
-  $fqbn = 'esp32:esp32:esp32c6:CDCOnBoot=cdc,PartitionScheme=no_ota,FlashSize=4M'
-}
+$fqbn = "esp32:esp32:esp32${Chip}:CDCOnBoot=cdc,PartitionScheme=no_ota,FlashSize=4M"
 
 if (-not $BuildPath) {
   # ASCII build path: arduino-cli breaks on non-ASCII --output-dir/temp paths.

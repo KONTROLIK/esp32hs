@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-  [ValidateSet('c3', 'c6')][string]$Chip = 'c3',
+  [ValidateSet('c3', 'c6', 's3', 'c5')][string]$Chip = 'c3',
   [Parameter(Mandatory = $true)][string]$Port,
   [switch]$Full,
   [string]$Esptool = '',
