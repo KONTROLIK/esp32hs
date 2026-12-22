@@ -15,6 +15,7 @@
   <img src="https://img.shields.io/badge/C%2B%2B-87.4%25-00599C?style=flat&logo=cplusplus&logoColor=white" alt="C++: 87.4%">
   <img src="https://img.shields.io/badge/PowerShell-12.6%25-5391FE?style=flat&logo=powershell&logoColor=white" alt="PowerShell: 12.6%">
   <img src="https://api.visitorbadge.io/api/visitors?path=https%3A%2F%2Fgithub.com%2FKONTROLIK%2Fesp32hs&label=%D0%9F%D0%BE%D1%81%D0%B5%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D0%B8&labelColor=%23555&countColor=%23263759" alt="Посетители">
+  <a href="https://t.me/gleb_markin"><img src="https://img.shields.io/badge/Telegram-@gleb__markin-26A5E4?style=flat&logo=telegram&logoColor=white" alt="Telegram: @gleb_markin"></a>
 </p>
 
 > **Дисклеймер.** Проект предназначен исключительно для **тестирования своей собственной Wi-Fi сети** — проверки стойкости пароля и устойчивости клиентов — либо сети, на тестирование которой у вас есть явное разрешение владельца. Использование на чужих сетях без разрешения запрещено и может нарушать законодательство. Ответственность за использование лежит на пользователе. Автор не несёт ответственности за любое применение.
