@@ -1,4 +1,20 @@
-# ESP32 Handshake (ESP32-C3 / C6 / S3 / C5)
+<p align="center">
+  <img src="assets/logo.jpg" alt="ESP32 Handshake" width="260">
+</p>
+
+<h1 align="center">ESP32 Handshake</h1>
+
+<p align="center">
+  Автономный захват Wi-Fi handshake/PMKID на ESP32-C3 / C6 / S3 / C5<br>
+  для тестирования своей собственной сети
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/ESP32-C3_/_C6_/_S3_/_C5-E7352C?style=flat&logo=espressif&logoColor=white" alt="ESP32: C3 / C6 / S3 / C5">
+  <img src="https://img.shields.io/badge/C%2B%2B-87.4%25-00599C?style=flat&logo=cplusplus&logoColor=white" alt="C++: 87.4%">
+  <img src="https://img.shields.io/badge/PowerShell-12.6%25-5391FE?style=flat&logo=powershell&logoColor=white" alt="PowerShell: 12.6%">
+  <img src="https://api.visitorbadge.io/api/visitors?path=https%3A%2F%2Fgithub.com%2FKONTROLIK%2Fesp32hs&label=%D0%9F%D0%BE%D1%81%D0%B5%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D0%B8&labelColor=%23555&countColor=%23263759" alt="Посетители">
+</p>
 
 > **Дисклеймер.** Проект предназначен исключительно для **тестирования своей собственной Wi-Fi сети** — проверки стойкости пароля и устойчивости клиентов — либо сети, на тестирование которой у вас есть явное разрешение владельца. Использование на чужих сетях без разрешения запрещено и может нарушать законодательство. Ответственность за использование лежит на пользователе. Автор не несёт ответственности за любое применение.
 
@@ -6,7 +22,8 @@
 
 - Платы: ESP32-C3, ESP32-C6, ESP32-S3, ESP32-C5 (сборка под 4 МБ flash, USB Serial/JTAG или USB CDC).
 - AP: `ESP32-HS`, пароль `handshake`, адрес `http://192.168.4.1` (канал 1).
-- Прошивка одна для обеих плат, различается только цель сборки.
+- Прошивка одна для всех плат, различается только цель сборки.
+- Языки: C++ (прошивка, Arduino ESP32) и PowerShell (сборка и прошивка).
 
 ## Структура
 
@@ -14,10 +31,11 @@
 esp32hs/
   esp32hs.ino        прошивка
   page.h             веб-страница (HTML/JS)
-  build.ps1          сборка под C3 или C6
+  build.ps1          сборка под C3, C6, S3 или C5
   flash.ps1          прошивка через esptool
   AGENTS.md          пошаговая инструкция установки для агента
   README.md
+  assets/logo.jpg    логотип проекта для README
   .gitignore
   firmware/          создаётся при сборке, в репозиторий не входит
     c3/esp32hs.bin       приложение (0x10000) для обновления
