@@ -11,6 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/ESP32-C3_/_C6_/_S3_/_C5-E7352C?style=flat&logo=espressif&logoColor=white" alt="ESP32: C3 / C6 / S3 / C5">
+  <a href="https://github.com/KONTROLIK/esp32hs/stargazers"><img src="https://img.shields.io/github/stars/KONTROLIK/esp32hs?style=flat&logo=github&logoColor=white&label=Stars&color=E3B341" alt="GitHub stars"></a>
   <img src="https://img.shields.io/badge/C%2B%2B-87.4%25-00599C?style=flat&logo=cplusplus&logoColor=white" alt="C++: 87.4%">
   <img src="https://img.shields.io/badge/PowerShell-12.6%25-5391FE?style=flat&logo=powershell&logoColor=white" alt="PowerShell: 12.6%">
   <img src="https://api.visitorbadge.io/api/visitors?path=https%3A%2F%2Fgithub.com%2FKONTROLIK%2Fesp32hs&label=%D0%9F%D0%BE%D1%81%D0%B5%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D0%B8&labelColor=%23555&countColor=%23263759" alt="Посетители">
