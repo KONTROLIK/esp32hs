@@ -1,6 +1,6 @@
-// ESP32-C3 / ESP32-C6: 802.11 handshake/PMKID capture + deauth + LittleFS pcap + web UI
+// ESP32-C3 / C6 / S3 / C5: 802.11 handshake/PMKID capture + deauth + LittleFS pcap + web UI
 // Standalone: AP only, no home network needed. Serial (USB) control:
-//   help | scan | cap <bssid> <ch> [sec] | stop | status | ls | rm <file>
+//   help | scan | cap <bssid> <ch> [sec] | stop | status | s | ap [1..13] | ls | rm <file>
 // Build/flash: build.ps1 / flash.ps1 (see README.md). Link flag -Wl,-z,muldefs is required
 // for raw tx/deauth on core 3.x, otherwise esp_wifi_80211_tx returns 258.
 
@@ -867,7 +867,7 @@ static void serialStatus() {
     left = used >= capDur ? 0 : capDur - used;
   }
   Serial.printf("cap=%d ch=%u frames=%lu m1=%d m2=%d m3=%d m4=%d pmkid=%d tx=%d left=%lu file=%s free=%lu\n",
-                capturing ? 1 : 0, capturing ? tChannel : 1, (unsigned long)framesWritten,
+                capturing ? 1 : 0, capturing ? tChannel : apChannel, (unsigned long)framesWritten,
                 (int)haveM1, (int)haveM2, (int)haveM3, (int)haveM4, (int)havePmkid,
                 (int)lastTxErr, (unsigned long)left, haveFile ? curFile : "-",
                 (unsigned long)(LittleFS.totalBytes() - LittleFS.usedBytes()));
@@ -881,7 +881,7 @@ static void serialCmd(char* line) {
     Serial.println("cap <bssid> <ch> [sec]  capture + deauth (10..600s, default 60)");
     Serial.println("stop                    stop capture");
     Serial.println("status | s              capture state");
-    Serial.println("ap [1..13]              set/list softAP channel");
+    Serial.println("ap [1..13]              set/list Wi-Fi AP channel");
     Serial.println("ls                      pcap files (download via http://192.168.4.1)");
     Serial.println("rm <file>               delete pcap");
   } else if (!strcmp(op, "scan")) {
@@ -1032,7 +1032,7 @@ void setup() {
   server.begin();
 
   Serial.printf("AP %s pass %s  http://%s\n", AP_SSID, AP_PASS, WiFi.softAPIP().toString().c_str());
-  Serial.println("serial: help | scan | cap <bssid> <ch> [sec] | stop | status | ls | rm <file>");
+  Serial.println("serial: help | scan | cap <bssid> <ch> [sec] | stop | status | s | ap [1..13] | ls | rm <file>");
 }
 
 void loop() {

@@ -109,7 +109,7 @@ FQBN у всех целей один и тот же по схеме `esp32:esp32
 ```text
 ESP32 handshake tool (ESP32-C3)
 AP ESP32-HS pass handshake  http://192.168.4.1
-serial: help | scan | cap <bssid> <ch> [sec] | stop | status | ls | rm <file>
+serial: help | scan | cap <bssid> <ch> [sec] | stop | status | s | ap [1..13] | ls | rm <file>
 ```
 
 Пример проверки из PowerShell (порт и файл подставь свои):
