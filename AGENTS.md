@@ -122,7 +122,7 @@ Start-Sleep -Milliseconds 800
 while ($sp.BytesToRead -gt 0) { [void]$sp.ReadExisting() }
 $sp.Write("s`r`n")
 Start-Sleep -Milliseconds 300
-$sp.ReadExisting()   # ожидается строка вида: cap=0 ch=1 frames=0 ... file=- free=...
+$sp.ReadExisting()   # ожидается строка вида: cap=0 ch=1 ap=1 frames=0 ... file=- free=...
 $sp.Close()
 ```
 

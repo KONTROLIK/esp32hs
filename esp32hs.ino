@@ -866,8 +866,8 @@ static void serialStatus() {
     uint32_t used = (millis() - capStart) / 1000;
     left = used >= capDur ? 0 : capDur - used;
   }
-  Serial.printf("cap=%d ch=%u frames=%lu m1=%d m2=%d m3=%d m4=%d pmkid=%d tx=%d left=%lu file=%s free=%lu\n",
-                capturing ? 1 : 0, capturing ? tChannel : apChannel, (unsigned long)framesWritten,
+  Serial.printf("cap=%d ch=%u ap=%u frames=%lu m1=%d m2=%d m3=%d m4=%d pmkid=%d tx=%d left=%lu file=%s free=%lu\n",
+                capturing ? 1 : 0, capturing ? tChannel : apChannel, apChannel, (unsigned long)framesWritten,
                 (int)haveM1, (int)haveM2, (int)haveM3, (int)haveM4, (int)havePmkid,
                 (int)lastTxErr, (unsigned long)left, haveFile ? curFile : "-",
                 (unsigned long)(LittleFS.totalBytes() - LittleFS.usedBytes()));

@@ -15,7 +15,7 @@ a{color:#6c9}code{color:#9cf}</style></head><body>
 <table id=t></table>
 <div class=box><b>Файлы</b> <small id=free></small><div id=fl>...</div></div>
 <script>
-let sel=null,ticking=false,offline=false;
+let sel=null,ticking=false,offline=false,lastAp=0;
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function req(url,ms){let c=new AbortController(),t=setTimeout(()=>c.abort(),ms||4000);
  try{let r=await fetch(url,{cache:'no-store',signal:c.signal});let x=await r.text();let j=null;try{j=JSON.parse(x)}catch(e){}
@@ -40,10 +40,10 @@ async function setAp(){let c=document.getElementById('apch').value,r;
  tick();}
 async function tick(){if(ticking)return;ticking=true;try{
  let r=await req('/status',4000);if(!r.ok||!r.j)throw 0;let s=r.j;
+ if(s.ap!==lastAp){lastAp=s.ap;document.getElementById('apch').value=s.ap;}
  document.getElementById('st').innerHTML=(s.cap?'<b style=color:#6c9>ЗАХВАТ</b>':'ожидание')+
- ` | канал ${s.ch} | кадров ${s.n} | M1 ${s.m1} M2 ${s.m2} M3 ${s.m3} M4 ${s.m4} PMKID ${s.p}`+
+ ` | канал ${s.ch} | канал AP ${s.ap} | кадров ${s.n} | M1 ${s.m1} M2 ${s.m2} M3 ${s.m3} M4 ${s.m4} PMKID ${s.p}`+
  (s.cap?` | осталось ${s.left}s`:s.file?` | файл <code>${esc(s.file)}</code>`+(s.file.endsWith('_nowork.pcap')?' <b style=color:#e66>NOWORK</b>':''):'')+
- ` | AP ch ${s.ap}`+
  (s.ip?` | AP <code>http://${esc(s.ip)}</code>`:'')+(s.err?` | tx err ${s.err}`:'')+
  (s.ce?` | <b style=color:#e66>ошибка: ${esc(s.ce)}</b>`:'');
  let f=await req('/files',4000);if(!f.ok||!f.j||!Array.isArray(f.j.list))throw 0;
