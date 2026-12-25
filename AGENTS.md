@@ -109,7 +109,7 @@ FQBN у всех целей один и тот же по схеме `esp32:esp32
 ```text
 ESP32 handshake tool (ESP32-C3)
 AP ESP32-HS pass handshake  http://192.168.4.1
-serial: help | scan | cap <bssid> <ch> [sec] | stop | status | s | ap [1..13] | ls | rm <file>
+serial: help | scan | cap <bssid> <ch> [sec] | stop | status | s | ap [1..13] | auto <sec> | auto off | ls | rm <file>
 ```
 
 Пример проверки из PowerShell (порт и файл подставь свои):
@@ -122,11 +122,13 @@ Start-Sleep -Milliseconds 800
 while ($sp.BytesToRead -gt 0) { [void]$sp.ReadExisting() }
 $sp.Write("s`r`n")
 Start-Sleep -Milliseconds 300
-$sp.ReadExisting()   # ожидается строка вида: cap=0 ch=1 ap=1 frames=0 ... file=- free=...
+$sp.ReadExisting()   # ожидается строка вида: cap=0 ch=1 ap=1 auto=0 autoDur=60 autoLeft=0 apOn=1 frames=0 ... file=- free=...
 $sp.Close()
 ```
 
 Проверка без телефона: `s` (статус), `ls` (список файлов), `ap` (канал AP, по умолчанию `ap channel 1`).
+
+Автономный режим (как pwnagotchi, включается из serial `auto <sec>` или из веба, плашка «Авторежим»): через 5 минут после включения AP и веб выключаются, плата сама сканирует эфир, берёт сеть с наибольшим RSSI, атакует её не дольше `<sec>` секунд (10..600), при неудаче сразу удаляет `_nowork.pcap`, при успехе переходит к следующей; уже собранные сети (pcap без `_nowork` с тем же BSSID) пропускает. Выключить: `auto off` в serial (AP поднимется обратно). Подробности — в `README.md`.
 
 Дальше пользователь подключается к Wi-Fi `ESP32-HS` / `handshake`, открывает `http://192.168.4.1`, нажимает «Сканировать», выбирает свою сеть и «Захват». На время захвата AP может уйти на канал цели; если AP заранее переведён на тот же канал (`ap <ch>` или поле «канал AP» в веб), телефон останется на связи.
 

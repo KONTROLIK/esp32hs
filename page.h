@@ -12,6 +12,9 @@ a{color:#6c9}code{color:#9cf}</style></head><body>
 <input id=dur value=60> сек <button onclick=start()>Захват</button> <button onclick=stop()>Стоп</button>
 <div><small id=pick>цель не выбрана</small></div>
 <div style="margin-top:6px"><input id=apch value=1> <button onclick=setAp()>канал AP</button> <small>переедет точка доступа, Wi-Fi отвалится — переподключись к ESP32-HS</small></div></div>
+<div class=box><b>Авторежим</b> <small>сам сканирует и ловит сети по силе сигнала</small>
+<div style="margin-top:6px"><input id=autodur value=60> сек на сеть <button onclick=autoOn()>Включить авто</button>
+<small>AP и веб выключатся через 5 мин; вернуть — команда <code>auto off</code> в serial-порту</small></div></div>
 <table id=t></table>
 <div class=box><b>Файлы</b> <small id=free></small><div id=fl>...</div></div>
 <script>
@@ -34,6 +37,11 @@ async function start(){if(!sel){alert('сначала выбери точку');
  if(!r.ok||!r.j||!r.j.ok){alert('не запущено: '+((r.j&&r.j.err)||r.status));return;}
  document.getElementById('st').textContent='захват запущен, Wi-Fi может отвалиться — переподключись к ESP32-HS';tick();}
 async function stop(){try{await req('/stop',5000)}catch(e){}tick();}
+async function autoOn(){let d=document.getElementById('autodur').value;
+ if(!confirm('Включить авторежим? До '+d+' с на сеть. Через 5 минут AP и веб выключатся, вернуть — команда auto off в serial-порту.'))return;
+ let r;try{r=await req('/auto?dur='+encodeURIComponent(d),5000)}catch(e){alert('нет связи с платой');return;}
+ if(!r.ok||!r.j||!r.j.ok){alert('не запущено: '+((r.j&&r.j.err)||r.status));return;}
+ tick();}
 async function setAp(){let c=document.getElementById('apch').value,r;
  try{r=await req('/ap?ch='+encodeURIComponent(c),6000)}catch(e){alert('нет связи с платой');return;}
  if(!r.ok||!r.j||!r.j.ok){alert('не сменено: '+((r.j&&r.j.err)||r.status));return;}
@@ -44,6 +52,7 @@ async function tick(){if(ticking)return;ticking=true;try{
  document.getElementById('st').innerHTML=(s.cap?'<b style=color:#6c9>ЗАХВАТ</b>':'ожидание')+
  ` | канал ${s.ch} | канал AP ${s.ap} | кадров ${s.n} | M1 ${s.m1} M2 ${s.m2} M3 ${s.m3} M4 ${s.m4} PMKID ${s.p}`+
  (s.cap?` | осталось ${s.left}s`:s.file?` | файл <code>${esc(s.file)}</code>`+(s.file.endsWith('_nowork.pcap')?' <b style=color:#e66>NOWORK</b>':''):'')+
+ (s.auto?` | <b style=color:#fc6>АВТО</b> ${s.autoLeft?s.autoLeft+'s до выкл. AP':'AP выкл'} (${s.autoDur}s/сеть)`:'' )+
  (s.ip?` | AP <code>http://${esc(s.ip)}</code>`:'')+(s.err?` | tx err ${s.err}`:'')+
  (s.ce?` | <b style=color:#e66>ошибка: ${esc(s.ce)}</b>`:'');
  let f=await req('/files',4000);if(!f.ok||!f.j||!Array.isArray(f.j.list))throw 0;
