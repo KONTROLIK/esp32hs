@@ -13,8 +13,8 @@ a{color:#6c9}code{color:#9cf}</style></head><body>
 <div><small id=pick>цель не выбрана</small></div>
 <div style="margin-top:6px"><input id=apch value=1> <button onclick=setAp()>канал AP</button> <small>переедет точка доступа, Wi-Fi отвалится — переподключись к ESP32-HS</small></div></div>
 <div class=box><b>Авторежим</b> <small>сам сканирует и ловит сети по силе сигнала</small>
-<div style="margin-top:6px"><input id=autodur value=60> сек на сеть <button onclick=autoOn()>Включить авто</button>
-<small>AP и веб выключатся через 5 мин; вернуть — команда <code>auto off</code> в serial-порту</small></div></div>
+<div style="margin-top:6px"><input id=autodur value=60> сек на сеть <button onclick=autoOn()>Включить авто</button> <button onclick=autoOff()>Выключить авто</button>
+<small>авто стартует сразу, AP и веб выключатся через 5 мин; вернуть — команда <code>auto off</code> в serial-порту</small></div></div>
 <table id=t></table>
 <div class=box><b>Файлы</b> <small id=free></small><div id=fl>...</div></div>
 <script>
@@ -38,9 +38,12 @@ async function start(){if(!sel){alert('сначала выбери точку');
  document.getElementById('st').textContent='захват запущен, Wi-Fi может отвалиться — переподключись к ESP32-HS';tick();}
 async function stop(){try{await req('/stop',5000)}catch(e){}tick();}
 async function autoOn(){let d=document.getElementById('autodur').value;
- if(!confirm('Включить авторежим? До '+d+' с на сеть. Через 5 минут AP и веб выключатся, вернуть — команда auto off в serial-порту.'))return;
+ if(!confirm('Включить авторежим? До '+d+' с на сеть. Он стартует сразу; через 5 минут AP и веб выключатся, вернуть — команда auto off в serial-порту.'))return;
  let r;try{r=await req('/auto?dur='+encodeURIComponent(d),5000)}catch(e){alert('нет связи с платой');return;}
  if(!r.ok||!r.j||!r.j.ok){alert('не запущено: '+((r.j&&r.j.err)||r.status));return;}
+ tick();}
+async function autoOff(){let r;try{r=await req('/auto?off=1',5000)}catch(e){alert('нет связи с платой');return;}
+ if(!r.ok||!r.j||!r.j.ok){alert('не выключено: '+((r.j&&r.j.err)||r.status));return;}
  tick();}
 async function setAp(){let c=document.getElementById('apch').value,r;
  try{r=await req('/ap?ch='+encodeURIComponent(c),6000)}catch(e){alert('нет связи с платой');return;}

@@ -783,8 +783,8 @@ static void autoEnable(uint16_t dur) {
     autoEnableMs = millis();
     autoState = 0;
     autoTriedCount = 0;
-    autoNextAt = 0;
-    Serial.printf("[auto] enabled dur=%us, AP+web off in %lus (serial: auto off)\n",
+    autoNextAt = millis();
+    Serial.printf("[auto] enabled dur=%us, starts now; AP+web off in %lus (auto off to cancel)\n",
                   (unsigned)autoDur, (unsigned long)(AUTO_AP_GRACE_MS / 1000));
   } else {
     Serial.printf("[auto] dur=%us left=%lus\n", (unsigned)autoDur, (unsigned long)autoLeftSec());
@@ -823,7 +823,8 @@ static void autoEnterActive() {
   autoApOff = true;
   autoState = 0;
   autoTriedCount = 0;
-  autoNextAt = 0;
+  autoNextAt = millis();
+  autoDropNoWork();
   esp_wifi_set_promiscuous(false);
   WiFi.softAPdisconnect(true);
   WiFi.mode(WIFI_STA);
@@ -887,8 +888,9 @@ static void autoScanAndStart() {
 
 static void autoStep() {
   if (!autoMode) return;
-  if (!autoApOff) {
-    if ((uint32_t)(millis() - autoEnableMs) >= AUTO_AP_GRACE_MS) autoEnterActive();
+  // Grace phase: auto runs immediately with AP/web still up; after 5 min AP goes off.
+  if (!autoApOff && (uint32_t)(millis() - autoEnableMs) >= AUTO_AP_GRACE_MS && !capturing) {
+    autoEnterActive();
     return;
   }
   if (capturing) return;
