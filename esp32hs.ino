@@ -835,6 +835,12 @@ static void autoEnterActive() {
 
 static void autoScanAndStart() {
   int n = WiFi.scanNetworks(false, true, false, 200);
+  if (n <= 0) {
+    // empty/failed scan happens now and then (driver still busy, transient RF): retry once
+    WiFi.scanDelete();
+    delay(250);
+    n = WiFi.scanNetworks(false, true, false, 200);
+  }
   if (n < 0) {
     Serial.printf("[auto] scan failed %d\n", n);
     autoNextAt = millis() + 3000;
@@ -857,6 +863,12 @@ static void autoScanAndStart() {
   }
   WiFi.scanDelete();
   if (!count) {
+    if (n == 0) {
+      // empty scan: retry soon, keep the tried list so we do not re-attack the same APs
+      Serial.println("[auto] scan empty, retry");
+      autoNextAt = millis() + 2000;
+      return;
+    }
     if (autoTriedCount) Serial.printf("[auto] round done (%d APs), rescan\n", n);
     autoTriedCount = 0;
     autoNextAt = millis() + 2000;
@@ -949,6 +961,11 @@ static void handleScan() {
     return;
   }
   int n = WiFi.scanNetworks(false, true, false, 200);
+  if (n <= 0) {
+    WiFi.scanDelete();
+    delay(250);
+    n = WiFi.scanNetworks(false, true, false, 200);
+  }
   if (n < 0) n = 0;
   String j = "[";
   bool first = true;
@@ -1150,6 +1167,11 @@ static void serialCmd(char* line) {
   } else if (!strcmp(op, "scan")) {
     if (capturing || pendingStart || autoMode) { Serial.println("busy"); return; }
     int n = WiFi.scanNetworks(false, true, false, 200);
+    if (n <= 0) {
+      WiFi.scanDelete();
+      delay(250);
+      n = WiFi.scanNetworks(false, true, false, 200);
+    }
     if (n < 0) n = 0;
     Serial.printf("found %d\n", n);
     for (int i = 0; i < n; i++) {
