@@ -705,7 +705,12 @@ static bool autoIsTried(const uint8_t* b) {
 }
 
 static void autoMarkTried(const uint8_t* b) {
-  if (autoTriedCount >= AUTO_TRIED_MAX) autoTriedCount = 0;
+  // Keep the last 32 tried APs instead of dropping the whole list on overflow.
+  if (autoTriedCount >= AUTO_TRIED_MAX) {
+    memmove(autoTried[0], autoTried[1], 6 * (AUTO_TRIED_MAX - 1));
+    memcpy(autoTried[AUTO_TRIED_MAX - 1], b, 6);
+    return;
+  }
   memcpy(autoTried[autoTriedCount++], b, 6);
 }
 
@@ -740,7 +745,8 @@ static void rememberNet(const uint8_t* bssid, const char* ssid) {
       return;
     }
   }
-  uint8_t slot = scCount < SCAN_CACHE ? scCount++ : 0;
+  if (scCount >= SCAN_CACHE) return; // keep scan cache intact; name falls back to hidden
+  uint8_t slot = scCount++;
   memcpy(scBssid[slot], bssid, 6);
   strncpy(scSsid[slot], ssid, 32);
   scSsid[slot][32] = 0;
